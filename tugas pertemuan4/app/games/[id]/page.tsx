@@ -135,6 +135,7 @@ export default async function HalamanDetailGame({
             src={payload.thumbnail}
             alt={payload.title}
             fill
+            unoptimized
             sizes="(max-width: 896px) 100vw, 896px"
             className="object-cover"
           />
@@ -250,6 +251,7 @@ export default async function HalamanDetailGame({
                       src={shot.image}
                       alt={`Tangkapan layar ${payload.title}`}
                       fill
+                      unoptimized
                       sizes="(max-width: 640px) 100vw, 50vw"
                       className="object-cover"
                     />
