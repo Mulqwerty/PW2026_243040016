@@ -1,0 +1,143 @@
+{
+  "info": {
+    "name": "QuestLog Game Guide API - Tugas Modul 4",
+    "description": "Koleksi pengujian seluruh endpoint CRUD Route Handlers (/api/guides & /api/guides/[id]) termasuk skenario sukses (200, 201) dan error (400, 404).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET Semua Game Guide (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/guides",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "guides"]
+        }
+      }
+    },
+    {
+      "name": "2. GET Cari & Filter Guide (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/guides?cari=elden&kategori=Build",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "guides"],
+          "query": [
+            { "key": "cari", "value": "elden" },
+            { "key": "kategori", "value": "Build" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. POST Tambah Guide Baru (201 Created)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"judul\": \"Build Artifact Raiden Shogun National Team\",\n  \"game\": \"Genshin Impact\",\n  \"kategori\": \"Build\",\n  \"kesulitan\": \"Menengah\",\n  \"estimasiMenit\": 10,\n  \"ringkasan\": \"Gunakan 4-piece Emblem of Severed Fate dengan target Energy Recharge minimal 220% agar rotasi Burst lancar.\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/guides",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "guides"]
+        }
+      }
+    },
+    {
+      "name": "4. POST Validasi Input Kosong (400 Bad Request)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"judul\": \"\",\n  \"game\": \"\",\n  \"estimasiMenit\": 0,\n  \"ringkasan\": \"\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/guides",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "guides"]
+        }
+      }
+    },
+    {
+      "name": "5. GET Detail Guide ID 1 (200 OK)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/guides/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "guides", "1"]
+        }
+      }
+    },
+    {
+      "name": "6. PATCH Ubah Status & Estimasi Menit ID 1 (200 OK)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"terverifikasi\": false,\n  \"estimasiMenit\": 15\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/guides/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "guides", "1"]
+        }
+      }
+    },
+    {
+      "name": "7. DELETE Hapus Guide ID 4 (200 OK)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/guides/4",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "guides", "4"]
+        }
+      }
+    },
+    {
+      "name": "8. DELETE ID Fiktif 999 (404 Not Found)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/guides/999",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "guides", "999"]
+        }
+      }
+    }
+  ]
+}

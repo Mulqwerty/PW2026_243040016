@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   isKategoriMenu,
@@ -65,6 +64,7 @@ export default function KatalogMenuClient() {
   const [nama, setNama] = useState("");
   const [kategoriBaru, setKategoriBaru] = useState<(typeof KATEGORI_MENU)[number]>("Kopi");
   const [harga, setHarga] = useState("");
+  const [hargaEdit, setHargaEdit] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
   const [sedangMenyimpan, setSedangMenyimpan] = useState(false);
   const [idSedangDiproses, setIdSedangDiproses] = useState<number | null>(null);
@@ -177,6 +177,42 @@ export default function KatalogMenuClient() {
     }
   }
 
+  async function ubahHarga(menu: MenuKampus) {
+    const hargaBaru = Number(hargaEdit[menu.id] ?? menu.harga);
+    if (!Number.isFinite(hargaBaru) || hargaBaru <= 0) {
+      setError("Harga harus lebih dari 0.");
+      setPesan("");
+      return;
+    }
+
+    setError("");
+    setPesan("");
+    setIdSedangDiproses(menu.id);
+
+    try {
+      await requestApi(`/api/menu/${menu.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ harga: hargaBaru }),
+      });
+      setHargaEdit((current) => {
+        const next = { ...current };
+        delete next[menu.id];
+        return next;
+      });
+      setPesan(`Harga ${menu.nama} berhasil diperbarui.`);
+      setRefreshKey((key) => key + 1);
+    } catch (updateError) {
+      setError(
+        updateError instanceof Error
+          ? updateError.message
+          : "Gagal memperbarui harga menu.",
+      );
+    } finally {
+      setIdSedangDiproses(null);
+    }
+  }
+
   async function hapusMenu(menu: MenuKampus) {
     if (!window.confirm(`Hapus ${menu.nama} dari daftar menu?`)) return;
 
@@ -200,21 +236,10 @@ export default function KatalogMenuClient() {
   }
 
   const totalTersedia = daftarMenu.filter((menu) => menu.tersedia).length;
+  const totalHabis = daftarMenu.length - totalTersedia;
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <Link href="/" className="text-xl font-black tracking-tight text-stone-900">
-          Kopi <span className="text-amber-700">Nusantara</span>
-        </Link>
-        <Link
-          href="/inspirasi"
-          className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 transition hover:border-amber-700 hover:text-amber-800"
-        >
-          Inspirasi resep
-        </Link>
-      </header>
-
+    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
       <section className="mb-8 rounded-3xl bg-stone-900 px-6 py-8 text-white sm:px-10 sm:py-10">
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-amber-300">
           Praktikum Web · Modul 4
@@ -228,9 +253,9 @@ export default function KatalogMenuClient() {
         </p>
       </section>
 
-      <section className="mb-8 grid gap-4 sm:grid-cols-2">
+      <section className="mb-8 grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-          <p className="text-sm font-medium text-stone-500">Menu ditampilkan</p>
+          <p className="text-sm font-medium text-stone-500">Total menu</p>
           <p className="mt-2 text-3xl font-bold text-stone-900">
             {loading ? "..." : daftarMenu.length}
           </p>
@@ -239,6 +264,12 @@ export default function KatalogMenuClient() {
           <p className="text-sm font-medium text-stone-500">Menu tersedia</p>
           <p className="mt-2 text-3xl font-bold text-emerald-700">
             {loading ? "..." : totalTersedia}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+          <p className="text-sm font-medium text-stone-500">Menu habis</p>
+          <p className="mt-2 text-3xl font-bold text-amber-700">
+            {loading ? "..." : totalHabis}
           </p>
         </div>
       </section>
@@ -330,23 +361,53 @@ export default function KatalogMenuClient() {
                       {menu.tersedia ? "Tersedia" : "Tidak tersedia"}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void ubahKetersediaan(menu)}
-                      disabled={idSedangDiproses === menu.id}
-                      className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {menu.tersedia ? "Tandai habis" : "Tandai tersedia"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void hapusMenu(menu)}
-                      disabled={idSedangDiproses === menu.id}
-                      className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Hapus
-                    </button>
+                  <div className="flex flex-col gap-2 sm:items-end">
+                    <div className="flex flex-wrap gap-2">
+                      <label className="sr-only" htmlFor={`harga-edit-${menu.id}`}>
+                        Harga baru untuk {menu.nama}
+                      </label>
+                      <input
+                        id={`harga-edit-${menu.id}`}
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={hargaEdit[menu.id] ?? menu.harga}
+                        onChange={(event) =>
+                          setHargaEdit((current) => ({
+                            ...current,
+                            [menu.id]: event.target.value,
+                          }))
+                        }
+                        aria-label={`Harga baru untuk ${menu.nama}`}
+                        className="w-32 rounded-lg border border-stone-300 px-3 py-2 text-xs outline-none focus:border-amber-700 focus:ring-2 focus:ring-amber-100"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void ubahHarga(menu)}
+                        disabled={idSedangDiproses === menu.id}
+                        className="rounded-lg border border-amber-300 px-3 py-2 text-xs font-semibold text-amber-800 transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Ubah harga
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void ubahKetersediaan(menu)}
+                        disabled={idSedangDiproses === menu.id}
+                        className="rounded-lg border border-stone-300 px-3 py-2 text-xs font-semibold text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {menu.tersedia ? "Tandai habis" : "Tandai tersedia"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void hapusMenu(menu)}
+                        disabled={idSedangDiproses === menu.id}
+                        className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Hapus
+                      </button>
+                    </div>
                   </div>
                 </li>
               ))}

@@ -17,7 +17,10 @@ export async function GET(request: Request) {
 
   const data = getSemuaMenu().filter((menu) => {
     const cocokNama = menu.nama.toLocaleLowerCase().includes(cari);
-    const cocokKategori = !kategori || kategori === "Semua" || menu.kategori === kategori;
+    const cocokKategori =
+      !kategori ||
+      kategori.toLocaleLowerCase() === "semua" ||
+      menu.kategori.toLocaleLowerCase() === kategori.toLocaleLowerCase();
     return cocokNama && cocokKategori;
   });
 

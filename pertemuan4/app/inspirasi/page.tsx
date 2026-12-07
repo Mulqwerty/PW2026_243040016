@@ -51,18 +51,15 @@ export default async function HalamanInspirasi() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <Link href="/" className="text-xl font-black tracking-tight text-stone-900">
-          Kopi <span className="text-amber-700">Nusantara</span>
-        </Link>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-10">
+      <div className="mb-6 flex justify-end">
         <Link
           href="/"
-          className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-stone-700 transition hover:border-amber-700 hover:text-amber-800"
+          className="rounded-full border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition hover:border-amber-700 hover:text-amber-800"
         >
-          Kembali ke katalog
+          ← Kembali ke katalog
         </Link>
-      </header>
+      </div>
 
       <section className="mb-8 rounded-3xl bg-amber-900 px-6 py-8 text-white sm:px-10 sm:py-10">
         <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-amber-200">
@@ -90,7 +87,14 @@ export default async function HalamanInspirasi() {
                 {recipe.rating.toFixed(1)} / 5
               </span>
             </div>
-            <h2 className="text-lg font-bold text-stone-900">{recipe.name}</h2>
+            <h2 className="text-lg font-bold text-stone-900">
+              <Link
+                href={`/inspirasi/${recipe.id}`}
+                className="transition hover:text-amber-800"
+              >
+                {recipe.name}
+              </Link>
+            </h2>
             <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-stone-100 pt-4 text-sm">
               <div>
                 <dt className="text-stone-500">Persiapan</dt>
