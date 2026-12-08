@@ -1,0 +1,17 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Note {
+  id        Int      @id @default(autoincrement()) // Nomor urut otomatis (Primary Key)
+  title     String                                 // Kolom teks judul catatan
+  content   String                                 // Kolom teks isi catatan
+  category  String   @default("Umum")              // Kategori catatan (Latihan 1)
+  createdAt DateTime @default(now())               // Waktu pembuatan tercatat otomatis
+}
